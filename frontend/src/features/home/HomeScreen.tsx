@@ -261,6 +261,13 @@ const refreshTodayPhotoStatus = useCallback(async () => {
       return;
     }
 
+    if (Platform.OS === 'web') {
+      if (isPhotoActionRunning) return;
+      setIsPhotoActionRunning(true);
+      await openGallery();
+      return;
+    }
+
     Alert.alert(
       'Registrar foto',
       'Como deseja adicionar uma foto à publicação?',

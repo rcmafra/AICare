@@ -178,6 +178,8 @@ const patientInitial = patient?.name?.trim().charAt(0).toUpperCase() || '?';
   }, [todayKey]);
 
   useEffect(() => {
+    if (loading) return;
+
     const selectedRecord = records.find(
       record => record.date === selectedDate
     );
@@ -210,7 +212,7 @@ const patientInitial = patient?.name?.trim().charAt(0).toUpperCase() || '?';
     setDraftImageData(selectedRecord?.imageData ?? null);
     setIsEditing(false);
     setExpandedPhoto(false);
-  }, [records, selectedDate]);
+  }, [loading, records, selectedDate]);
 
   const selectedRecord = records.find(
     record => record.date === selectedDate
