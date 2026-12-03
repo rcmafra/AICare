@@ -74,6 +74,11 @@ export function PatientProvider({ children }: { children: React.ReactNode }) {
   const savePatient = useCallback(
     async (data: PatientDraft) => {
       if (!familyId) throw new Error('Família não identificada.');
+      if (user?.role !== 'Administrador') {
+        throw new Error(
+          'Somente o membro familiar responsável pode editar os dados do paciente.',
+        );
+      }
       const savedPatient = await savePatientToApi({
         familyId,
         name: data.name,
@@ -84,14 +89,19 @@ export function PatientProvider({ children }: { children: React.ReactNode }) {
       setPatient(savedPatient);
       return savedPatient;
     },
-    [familyId],
+    [familyId, user?.role],
   );
 
   const deletePatient = useCallback(async () => {
     if (!familyId) throw new Error('Família não identificada.');
+    if (user?.role !== 'Administrador') {
+      throw new Error(
+        'Somente o membro familiar responsável pode excluir os dados do paciente.',
+      );
+    }
     await deletePatientFromApi(familyId);
     setPatient(null);
-  }, [familyId]);
+  }, [familyId, user?.role]);
 
   return (
     <PatientContext.Provider

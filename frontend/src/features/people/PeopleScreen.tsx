@@ -428,19 +428,21 @@ const patientInitial = patient?.name?.trim().charAt(0).toUpperCase() || '?';
     )}
   </View>
 
-  <Pressable
-    onPress={() => router.push('/cadastro-paciente')}
-    style={{
-      backgroundColor: colors.primarySurface,
-      paddingHorizontal: 12,
-      paddingVertical: 10,
-      borderRadius: 8,
-    }}
-  >
-    <Text style={{ color: colors.text, fontSize: 11, fontWeight: '800' }}>
-      {patient ? 'Editar' : 'Cadastrar'}
-    </Text>
-  </Pressable>
+  {user?.role === 'Administrador' && (
+    <Pressable
+      onPress={() => router.push('/cadastro-paciente')}
+      style={{
+        backgroundColor: colors.primarySurface,
+        paddingHorizontal: 12,
+        paddingVertical: 10,
+        borderRadius: 8,
+      }}
+    >
+      <Text style={{ color: colors.text, fontSize: 11, fontWeight: '800' }}>
+        {patient ? 'Editar' : 'Cadastrar'}
+      </Text>
+    </Pressable>
+  )}
 </View>
 
       <View style={styles.appearanceCard}>

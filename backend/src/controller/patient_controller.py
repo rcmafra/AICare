@@ -3,7 +3,10 @@ from typing import Any
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 
 from dto.schemas import PatientInput
-from security.auth_filter import create_family_access_dependency
+from security.auth_filter import (
+    create_family_access_dependency,
+    create_family_admin_access_dependency,
+)
 from service.auth_service import AuthService
 from service.patient_service import PatientService
 
@@ -14,6 +17,9 @@ def create_patient_router(
 ) -> APIRouter:
     router = APIRouter(tags=["patients"])
     require_family_access = create_family_access_dependency(auth_service)
+    require_family_admin_access = create_family_admin_access_dependency(
+        auth_service
+    )
 
     @router.get("/families/{family_id}/patient")
     def get_patient(
@@ -29,7 +35,7 @@ def create_patient_router(
     def save_patient(
             family_id: str,
             data: PatientInput,
-            _: None = Depends(require_family_access),
+            _: None = Depends(require_family_admin_access),
     ) -> dict[str, Any]:
         return service.save_patient(family_id, data.model_dump())
 
@@ -39,7 +45,7 @@ def create_patient_router(
     )
     def delete_patient(
             family_id: str,
-            _: None = Depends(require_family_access),
+            _: None = Depends(require_family_admin_access),
     ) -> Response:
         service.delete_patient(family_id)
         return Response(status_code=status.HTTP_204_NO_CONTENT)

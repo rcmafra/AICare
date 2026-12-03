@@ -14,6 +14,7 @@ import { Alert } from '../../utils/platformAlert';
 import { useRouter } from 'expo-router';
 import { usePatient } from './PatientContext';
 import { useTheme, useThemeStyles } from '../theme/ThemeContext';
+import { useAuth } from '../auth/AuthContext';
 
 const BLUE = '#50A9C3';
 const DARK = '#102F40';
@@ -25,6 +26,7 @@ export default function PatientFormScreen() {
   const { colors } = useTheme();
   const router = useRouter();
   const { patient, savePatient } = usePatient();
+  const { user } = useAuth();
 
   const [name, setName] = useState(patient?.name ?? '');
   const [birthDate, setBirthDate] = useState(patient?.birthDate ?? '');
@@ -33,6 +35,24 @@ export default function PatientFormScreen() {
   );
   const [notes, setNotes] = useState(patient?.notes ?? '');
   const [saving, setSaving] = useState(false);
+
+  if (user?.role !== 'Administrador') {
+    return (
+      <View style={[styles.screen, styles.restrictedScreen]}>
+        <Text style={styles.title}>Acesso restrito</Text>
+        <Text style={styles.subtitle}>
+          Somente o membro familiar responsável pode editar os dados do
+          paciente.
+        </Text>
+        <Pressable
+          onPress={() => router.replace('/(tabs)')}
+          style={styles.saveButton}
+        >
+          <Text style={styles.saveButtonText}>Voltar ao início</Text>
+        </Pressable>
+      </View>
+    );
+  }
 
   function formatBirthDate(value: string) {
     const numbers = value.replace(/\D/g, '').slice(0, 8);
@@ -217,6 +237,11 @@ const baseStyles = StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: '#F4FAFC',
+  },
+  restrictedScreen: {
+    justifyContent: 'center',
+    padding: 24,
+    gap: 18,
   },
   content: {
     padding: 24,

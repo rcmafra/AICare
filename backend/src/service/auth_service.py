@@ -146,7 +146,7 @@ class AuthService:
         if user["role"] != "Administrador":
             raise DomainError(
                 403,
-                "Somente membros administradores podem gerar convites.",
+                "Somente membros administradores podem realizar esta ação.",
             )
 
     def logout(self, authorization: str | None) -> None:

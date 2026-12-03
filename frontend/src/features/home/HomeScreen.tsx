@@ -312,17 +312,19 @@ const refreshTodayPhotoStatus = useCallback(async () => {
         </Text>
       </View>
 
-      {!patientLoading && !patient && (
-        <Pressable
-          onPress={() => router.push('/cadastro-paciente')}
-          style={styles.registerPatientButton}
-        >
-          <Plus size={18} color={colors.text} />
-          <Text style={styles.registerPatientText}>
-            Cadastrar paciente
-          </Text>
-        </Pressable>
-      )}
+      {!patientLoading &&
+        !patient &&
+        user?.role === 'Administrador' && (
+          <Pressable
+            onPress={() => router.push('/cadastro-paciente')}
+            style={styles.registerPatientButton}
+          >
+            <Plus size={18} color={colors.text} />
+            <Text style={styles.registerPatientText}>
+              Cadastrar paciente
+            </Text>
+          </Pressable>
+        )}
 
       <View style={styles.summaryCard}>
         <View style={styles.summaryItem}>
