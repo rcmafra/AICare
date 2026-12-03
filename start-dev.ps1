@@ -37,8 +37,13 @@ function Test-PortAvailable([int]$Port) {
     }
 }
 
-if (-not (Test-PortAvailable 8000)) {
-    throw 'A porta 8000 ja esta ocupada. Encerre o processo que a utiliza e tente novamente.'
+$BackendPort = 8000
+while (-not (Test-PortAvailable $BackendPort)) {
+    Write-Host "A porta da API $BackendPort esta ocupada; tentando a proxima."
+    $BackendPort++
+    if ($BackendPort -gt 65535) {
+        throw 'Nao foi encontrada uma porta disponivel para a API.'
+    }
 }
 
 while (-not (Test-PortAvailable $ExpoPort)) {
@@ -49,14 +54,14 @@ while (-not (Test-PortAvailable $ExpoPort)) {
     }
 }
 
-Write-Host 'Iniciando a API local em http://localhost:8000 ...'
+Write-Host "Iniciando a API local em http://localhost:$BackendPort ..."
 $backendProcess = Start-Process `
     -FilePath $python `
     -ArgumentList @(
         '-m', 'uvicorn', 'main:app',
         '--app-dir', $backendSource,
         '--host', '0.0.0.0',
-        '--port', '8000',
+        '--port', "$BackendPort",
         '--reload'
     ) `
     -WorkingDirectory $backendSource `
@@ -64,13 +69,14 @@ $backendProcess = Start-Process `
 
 try {
     $apiReady = $false
+    $previousApiPort = $env:EXPO_PUBLIC_API_PORT
     for ($attempt = 0; $attempt -lt 30; $attempt++) {
         if ($backendProcess.HasExited) {
             throw 'O backend encerrou inesperadamente. Verifique a janela da API para ver o erro.'
         }
 
         try {
-            $health = Invoke-RestMethod -Uri 'http://127.0.0.1:8000/health' -TimeoutSec 2
+            $health = Invoke-RestMethod -Uri "http://127.0.0.1:$BackendPort/health" -TimeoutSec 2
             if ($health.status -eq 'ok') {
                 $apiReady = $true
                 break
@@ -85,6 +91,7 @@ try {
         throw 'A API nao ficou pronta em 30 segundos. Verifique a janela do backend.'
     }
 
+    $env:EXPO_PUBLIC_API_PORT = "$BackendPort"
     Write-Host "API pronta. Iniciando o Expo na porta $ExpoPort ..."
     Push-Location $frontend
     try {
@@ -110,6 +117,13 @@ try {
     }
 }
 finally {
+    if ($null -eq $previousApiPort) {
+        Remove-Item Env:\EXPO_PUBLIC_API_PORT -ErrorAction SilentlyContinue
+    }
+    else {
+        $env:EXPO_PUBLIC_API_PORT = $previousApiPort
+    }
+
     if (-not $backendProcess.HasExited) {
         Stop-Process -Id $backendProcess.Id
         Write-Host 'Backend encerrado.'

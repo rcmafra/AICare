@@ -3,11 +3,12 @@ import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 
 const configuredApiUrl = process.env.EXPO_PUBLIC_API_URL;
+const configuredApiPort = process.env.EXPO_PUBLIC_API_PORT || '8000';
 const expoHostUri = Constants.expoConfig?.hostUri;
 const developmentApiUrl = __DEV__ && expoHostUri
   ? (() => {
       const url = new URL(`http://${expoHostUri}`);
-      url.port = '8000';
+      url.port = configuredApiPort;
       return url.origin;
     })()
   : null;
@@ -16,8 +17,8 @@ export const API_URL = (
   configuredApiUrl ||
   developmentApiUrl ||
   (Platform.OS === 'android'
-    ? 'http://10.0.2.2:8000'
-    : 'http://localhost:8000')
+    ? `http://10.0.2.2:${configuredApiPort}`
+    : `http://localhost:${configuredApiPort}`)
 ).replace(/\/+$/, '');
 const API_TOKEN_KEY = '@aicare:api-token';
 let apiToken: string | null = null;
